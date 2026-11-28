@@ -7,7 +7,9 @@ import { runLoader } from './loader';
 import type { Swarm } from './swarm';
 
 const root = document.documentElement;
+/** Calm mode: the system asks for reduced motion and the visitor has not opted in to full motion. */
 const reduced = root.classList.contains('rm');
+const systemReduced = root.classList.contains('rm-sys');
 const noGl = root.classList.contains('nogl');
 const fine = matchMedia('(pointer: fine)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
@@ -17,6 +19,7 @@ const main = $('#main')!;
 const bar = $('[data-bar]')!;
 const heroCopy = $('[data-hero]')!;
 const pauseButton = $<HTMLButtonElement>('[data-pause]')!;
+const motionToggle = $<HTMLButtonElement>('[data-motion-toggle]');
 const sectionEls = $$<HTMLElement>('main > section');
 const calendar: Array<[string, number]> = JSON.parse($('#calendar-data')?.textContent ?? '[]');
 const dayNow = $('[data-day-now]');
@@ -83,6 +86,13 @@ function update(): void {
   if (next && centre > s.bottom - vh * 0.45) { formA = s.formation; formB = next.formation; mix = smooth(s.bottom - vh * 0.45, s.bottom + vh * 0.2, centre); }
   else if (prev && centre < s.top + vh * 0.2) { formA = prev.formation; formB = s.formation; mix = smooth(s.top - vh * 0.45, s.top + vh * 0.2, centre); }
   if (s.id === 'top' && arrive < 1 && mix === 0) { formA = FORMATION.scatter; formB = FORMATION.logo; mix = arrive; }
+  let fade = 1;
+  if (reduced && formA !== formB) {
+    // Calm mode: no particles travelling across the screen; the next shape fades in where the last one was.
+    fade = Math.abs(2 * mix - 1);
+    formA = formB = mix < 0.5 ? formA : formB;
+    mix = 0;
+  }
 
   let tone = s.tone;
   if (next && centre > s.bottom - 160) tone = s.tone + (next.tone - s.tone) * smooth(s.bottom - 160, s.bottom + 160, centre);
@@ -108,7 +118,7 @@ function update(): void {
     const spaceBottom = s.top + s.space;
     alpha = 0.28 + 0.72 * clamp((spaceBottom - y) / (vh * 0.5));
   } else if (s.id === 'work') alpha = 0.32;
-  swarm?.set({ formA, formB, mix, tone, lift, day: Math.max(0, day), alpha });
+  swarm?.set({ formA, formB, mix, tone, lift, day: Math.max(0, day), alpha: alpha * fade });
 
   const atBar = secs.find((x) => y + 36 < x.bottom) ?? s;
   if (bar.dataset.tone !== String(atBar.tone)) bar.dataset.tone = String(atBar.tone);
@@ -157,8 +167,8 @@ const seen = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
 }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
 
-if (!reduced) {
-  $$('[data-split]').forEach((el) => { split(el); seen.observe(el); });
+if (!reduced) $$('[data-split]').forEach((el) => { split(el); seen.observe(el); });
+{
   $$('.layer-body, .skills, .worknote, .card, .also, .record-grid > div, .index-list li, .contact-links li, .days, .days-now, .contact-mail').forEach((el, k) => {
     el.classList.add('reveal');
     el.style.setProperty('--k', String(k % 6));
@@ -238,8 +248,18 @@ function setPaused(on: boolean): void {
   if (marquee) on ? marquee.pause() : marquee.play();
   swarm?.setActive(!on);
 }
-pauseButton.hidden = reduced;
 pauseButton.addEventListener('click', () => setPaused(!paused));
+if (motionToggle && systemReduced) {
+  motionToggle.hidden = false;
+  motionToggle.setAttribute('aria-pressed', String(!reduced));
+  motionToggle.addEventListener('click', () => {
+    try {
+      if (reduced) localStorage.setItem('vbs-motion', 'full'); else localStorage.removeItem('vbs-motion');
+      sessionStorage.removeItem('vbs-descent-intro');
+    } catch { /* storage may be blocked */ }
+    location.reload();
+  });
+}
 setPaused(paused);
 
 // ---------------------------------------------------------------- scrolling
@@ -286,6 +306,7 @@ document.addEventListener('click', (e) => {
 // ---------------------------------------------------------------- pointer → swarm
 function pointer(e: PointerEvent, on: boolean): void {
   if (!swarm || paused || reduced) return;
+
   swarm.pointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2, on);
 }
 addEventListener('pointermove', (e) => pointer(e, e.pointerType === 'mouse' || e.buttons > 0), { passive: true });
@@ -295,7 +316,7 @@ document.addEventListener('pointerleave', (e) => pointer(e as PointerEvent, fals
 
 // ---------------------------------------------------------------- the swarm, after first paint
 async function bootSwarm(): Promise<void> {
-  if (reduced || noGl) return;
+  if (noGl) return;
   const canvas = $<HTMLCanvasElement>('[data-swarm]')!;
   try {
     const { createSwarm, sampleLogo } = await import('./swarm');
@@ -306,6 +327,7 @@ async function bootSwarm(): Promise<void> {
       calendar: calendar.map((d) => d[1]),
       logo: sampleLogo,
       maxDpr: small ? 1.25 : 1.6,
+      timeScale: reduced ? 0.3 : 1,
       onLost: () => root.classList.remove('gl'),
       onRestored: () => root.classList.add('gl'),
       onFirstFrame: () => {
@@ -314,6 +336,7 @@ async function bootSwarm(): Promise<void> {
       },
     });
     swarm.setActive(!paused);
+    if (reduced) swarm.set({ flow: 0 });
     update();
   } catch (err) {
     console.warn('The particle scene is unavailable; showing the still art.', err);

@@ -185,6 +185,8 @@ export interface SwarmOptions {
   onLost(): void;
   onRestored(): void;
   onFirstFrame(): void;
+  /** Speed of the idle animation; the calm (reduced-motion) mode runs it slower. */
+  timeScale?: number;
 }
 
 function glyphAtlas(): CanvasTexture {
@@ -283,7 +285,7 @@ export function createSwarm(canvas: HTMLCanvasElement, options: SwarmOptions): S
   });
 
   engine.onFrame((dt) => {
-    uniforms.uTime.value += dt;
+    uniforms.uTime.value += dt * (options.timeScale ?? 1);
     uniforms.uPointerOn.value += (pointerTarget - uniforms.uPointerOn.value) * Math.min(1, dt * 6);
     engine.renderer.render(scene, camera);
     if (first) { first = false; options.onFirstFrame(); }

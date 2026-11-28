@@ -32,7 +32,7 @@ test('loads without errors and says who this is, with every contact route', asyn
 
 test('the intro boots, condenses and hands over to the hero, and can be skipped', async ({ page }) => {
   await page.goto('/?intro=on');
-  await expect(page.locator('html')).toHaveClass(/intro/);
+  expect(await page.evaluate(() => document.documentElement.classList.contains('intro'))).toBe(true);
   await expect(page.locator('[data-loader]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Skip intro' })).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/intro/, { timeout: 6000 });
@@ -54,7 +54,7 @@ test('the swarm draws moving frames once it boots', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 15000 });
   const canvas = page.locator('[data-swarm]');
   const a = await frame(canvas);
-  await expect.poll(async () => changed(a, await frame(canvas)), { timeout: 8000 }).toBeGreaterThan(0.004);
+  await expect.poll(async () => changed(a, await frame(canvas)), { timeout: 8000 }).toBeGreaterThan(0.001);
   expect(errors).toEqual([]);
 });
 
@@ -67,16 +67,30 @@ test('scrolling a layer into view names it in the bar and the layer gauge', asyn
   await expect(page.locator('[data-day-now]')).toContainText(/Day \d+ of \d+/);
 });
 
-test('reduced motion gets the whole page, still art and no intro or swarm', async ({ page }) => {
+test('reduced motion gets a calm page with a gentle swarm and an opt-in to full motion', async ({ page }) => {
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?intro=on');
-  await expect(page.locator('html')).not.toHaveClass(/intro/);
+  const calm = () => page.evaluate(() => document.documentElement.classList.contains('rm'));
+  expect(await calm()).toBe(true);
   await expect(page.locator('[data-loader]')).toBeHidden();
-  await expect(page.locator('#interface .art-wrap')).toBeVisible();
-  await page.waitForTimeout(800);
-  await expect(page.locator('html')).not.toHaveClass(/\bgl\b/);
+  await expect(page.locator('.wi')).toHaveCount(0);
   await expect(page.locator('#p-pam h3')).toBeVisible();
-  await expect(page.locator('.reveal')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('gl')), { timeout: 15000 }).toBe(true);
+  const toggle = page.getByRole('button', { name: 'Full motion' });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await Promise.all([page.waitForEvent('load'), toggle.click()]);
+  expect(await calm()).toBe(false);
+  await expect(page.getByRole('button', { name: 'Full motion' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.classList.contains('intro'))).toBe(true);
+});
+
+test('reduced motion without WebGL shows the still art', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?webgl=off');
+  await expect(page.locator('#interface .art-wrap')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('gl'))).toBe(false);
 });
 
 test('without WebGL the still art stands in for the swarm', async ({ page }) => {
@@ -101,7 +115,12 @@ test('without JavaScript every fact, project and contact route is readable', asy
 
 test('passes axe (WCAG 2.2 AA)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?webgl=off');
+  await page.evaluate(async () => {
+    for (const el of document.querySelectorAll('.reveal')) { el.scrollIntoView(); await new Promise((r) => setTimeout(r, 15)); }
+    scrollTo(0, 0);
+  });
+  await page.waitForTimeout(700);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
 });

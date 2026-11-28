@@ -134,7 +134,7 @@ export function renderPage(base: string, media: MediaMap): string {
   <meta property="og:type" content="profile">
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
   <style>:root{${cssVars(tones)}}</style>
-  <script>(function(){var d=document.documentElement;d.classList.add('js');try{var q=new URLSearchParams(location.search),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,f=q.get('intro'),seen=sessionStorage.getItem('vbs-descent-intro');if(rm)d.classList.add('rm');if(q.get('webgl')==='off')d.classList.add('nogl');if(sessionStorage.getItem('vbs-descent-paused')==='1')d.classList.add('paused');if(!rm&&(f==='on'||(f!=='off'&&!seen))){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},4500)}}catch(e){}})();</script>
+  <script>(function(){var d=document.documentElement;d.classList.add('js');try{var q=new URLSearchParams(location.search),sys=matchMedia('(prefers-reduced-motion: reduce)').matches,full=localStorage.getItem('vbs-motion')==='full',rm=sys&&!full,f=q.get('intro'),seen=sessionStorage.getItem('vbs-descent-intro');if(sys)d.classList.add('rm-sys');if(rm)d.classList.add('rm');if(q.get('webgl')==='off')d.classList.add('nogl');if(sessionStorage.getItem('vbs-descent-paused')==='1')d.classList.add('paused');if(!rm&&(f==='on'||(f!=='off'&&!seen))){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},4500)}}catch(e){}})();</script>
   <link rel="stylesheet" href="/client/style.css">
   <script type="module" src="/client/main.ts"></script>
 </head>
@@ -147,6 +147,7 @@ export function renderPage(base: string, media: MediaMap): string {
     <a class="mark" href="#top" aria-label="${esc(profile.handle)}, back to the top">${esc(profile.handle)}</a>
     <p class="bar-depth" aria-hidden="true"><span data-depth-name>Surface</span> <span class="bar-line" data-depth-line>${esc(profile.role)}</span></p>
     <div class="bar-actions">
+      <button class="pause" type="button" aria-pressed="false" data-motion-toggle hidden>Full motion</button>
       <button class="pause" type="button" aria-pressed="false" data-pause>Pause motion</button>
       <a class="link" href="${resume}" download>Résumé</a>
       <a class="link" href="mailto:${esc(profile.email)}">Email</a>
