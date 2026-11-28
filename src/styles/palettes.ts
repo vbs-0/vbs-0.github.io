@@ -248,6 +248,30 @@ export const descentPalette = {
   particleLight: '#dbe4e8',
 } as const satisfies Palette;
 
+/**
+ * Seam: a cloth-and-paper world. Unbleached paper, cotton cloth, indigo ink, rust thread.
+ * Text pairs are checked in tests/unit/seam-palette.test.ts.
+ */
+export const seamPalette = {
+  paper: '#efe7d7',
+  paperDeep: '#e2d7c2',
+  cloth: '#f5eddd',
+  ink: '#221f1a',
+  inkMuted: '#5a5348',
+  indigo: '#22384c',
+  indigoSoft: '#3a5570',
+  rust: '#9c4128',
+  thread: '#c9a17c',
+  rule: '#c9bca3',
+  paperMuted: '#d8cdb8',
+} as const satisfies Palette;
+
+export const seamContrastPairs: Array<[keyof typeof seamPalette, keyof typeof seamPalette, number]> = [
+  ['ink', 'paper', 7], ['inkMuted', 'paper', 4.5], ['rust', 'paper', 4.5],
+  ['ink', 'paperDeep', 7], ['inkMuted', 'paperDeep', 4.5], ['rust', 'paperDeep', 4.5],
+  ['paper', 'indigo', 7], ['paperMuted', 'indigo', 4.5], ['thread', 'indigo', 4.5],
+];
+
 /** Text pairs that must pass, as [foreground, background, minimum ratio]. */
 export const descentContrastPairs: Array<[keyof typeof descentPalette, keyof typeof descentPalette, number]> = [
   ...(['surface', 'interface', 'protocol'] as const).flatMap((bg) => [

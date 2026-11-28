@@ -1,47 +1,32 @@
 /**
- * The opening: a field of glyphs boots, counts to 100 with the real page readiness, then condenses
- * onto the hero's text block and hands over to the hero decode, so the loader's pieces become the hero.
+ * The opening: a seam is sewn across the sheet, stitch by stitch, while the page gets ready.
+ * When the last stitch lands, the thread's line becomes the seam under the header and the hero
+ * is already printed behind it, so nothing cuts.
  */
-const RAMP = ' .·:-=+*#%@';
+const STITCHES = 46;
 
 export interface LoaderRun {
-  /** Resolves when the field has condensed and the hero should decode in. */
   handoff: Promise<void>;
-  /** Resolves when the overlay is gone. */
   done: Promise<void>;
   skip(): void;
 }
 
-export function runLoader(root: HTMLElement, target: () => DOMRect, ready: Promise<unknown>, ink: string): LoaderRun {
+export function runLoader(root: HTMLElement, ready: Promise<unknown>, ink: string): LoaderRun {
   const canvas = root.querySelector<HTMLCanvasElement>('[data-loader-canvas]')!;
   const count = root.querySelector<HTMLElement>('[data-loader-count]')!;
   const ctx = canvas.getContext('2d')!;
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const W = innerWidth, H = innerHeight;
-  const cw = W < 700 ? 9 : 10, ch = W < 700 ? 15 : 16;
-  const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch);
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   canvas.style.width = `${W}px`;
   canvas.style.height = `${H}px`;
+  ctx.scale(dpr, dpr);
 
-  const atlas = document.createElement('canvas');
-  atlas.width = Math.round(cw * dpr * RAMP.length);
-  atlas.height = Math.round(ch * dpr);
-  const a = atlas.getContext('2d')!;
-  a.scale(dpr, dpr);
-  a.fillStyle = ink;
-  a.font = `500 ${ch - 3}px "Monaspace Neon", ui-monospace, monospace`;
-  a.textBaseline = 'middle';
-  a.textAlign = 'center';
-  [...RAMP].forEach((g, i) => a.fillText(g, i * cw + cw / 2, ch / 2 + 1));
-
-  const phase = new Float32Array(cols * rows).map(() => Math.random() * Math.PI * 2);
-  const start = performance.now();
   let isReady = false;
   void ready.then(() => { isReady = true; });
+  const start = performance.now();
   let shown = 0;
-  let condense = -1;
   let skipped = false;
   let raf = 0;
   let last = 0;
@@ -49,9 +34,6 @@ export function runLoader(root: HTMLElement, target: () => DOMRect, ready: Promi
   let resolveDone!: () => void;
   const handoff = new Promise<void>((r) => (resolveHandoff = r));
   const done = new Promise<void>((r) => (resolveDone = r));
-  const box = target();
-  const bx = (box.left + box.width / 2) / cw, by = (box.top + box.height / 2) / ch;
-  const rx = Math.max(4, box.width / cw / 2), ry = Math.max(3, box.height / ch / 2);
 
   const finish = () => {
     cancelAnimationFrame(raf);
@@ -62,47 +44,56 @@ export function runLoader(root: HTMLElement, target: () => DOMRect, ready: Promi
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
-    if (now - last < 32) return;
+    if (now - last < 28) return;
     last = now;
     const t = (now - start) / 1000;
-    const goal = skipped ? 1 : Math.min(isReady ? 1 : 0.86, t / 1.05);
-    shown += (goal - shown) * 0.22;
-    if (goal >= 1 && shown > 0.985) shown = 1;
+    const goal = skipped ? 1 : Math.min(isReady ? 1 : 0.9, t / 1.15);
+    shown += (goal - shown) * 0.2;
+    if (goal >= 1 && shown > 0.99) shown = 1;
     count.textContent = String(Math.round(shown * 100));
-    if (shown >= 1 && condense < 0) condense = now;
-    const c = condense < 0 ? 0 : Math.min(1, (now - condense) / 520);
-    const sweep = Math.min(1, t / 0.7);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const cx = cols / 2, cy = rows / 2, maxD = Math.hypot(cx, cy);
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const k = y * cols + x;
-        const d = Math.hypot(x - cx, (y - cy) * 1.6) / maxD;
-        if (d > sweep * 1.15) continue;
-        let v = 0.5 + 0.5 * Math.sin(x * 0.11 + t * 2.4 + phase[k]! * 0.25) * Math.cos(y * 0.17 - t * 1.7);
-        v = v * 0.75 + 0.25 * (0.5 + 0.5 * Math.sin(phase[k]! + t * 3));
-        if (c > 0) {
-          const inside = Math.hypot((x - bx) / rx, (y - by) / ry);
-          v = inside < 1 ? v * (1 - c) + c * 0.92 : v * Math.max(0, 1 - c * 1.6 * Math.min(1, inside / 2));
-        }
-        const g = Math.min(RAMP.length - 1, Math.floor(v * (RAMP.length - 0.01)));
-        if (g <= 0) continue;
-        ctx.drawImage(atlas, g * cw * dpr, 0, cw * dpr, ch * dpr, x * cw * dpr, y * ch * dpr, cw * dpr, ch * dpr);
-      }
+    const y = H * 0.5;
+    ctx.clearRect(0, 0, W, H);
+    // the seam: a line with a slight sag, sewn from the left
+    const upto = shown * STITCHES;
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 12]);
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const x = (W * i) / 120;
+      const yy = y + Math.sin((i / 120) * Math.PI) * 16;
+      i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy);
     }
-    if (c >= 1) finish();
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    for (let s = 0; s < Math.min(STITCHES, Math.ceil(upto)); s++) {
+      const a = s / STITCHES, b = (s + 0.62) / STITCHES;
+      const p = (k: number): [number, number] => [W * k, y + Math.sin(k * Math.PI) * 16];
+      const [x1, y1] = p(a); const [x2, y2] = p(b);
+      const grow = Math.min(1, (upto - s) / 0.62);
+      ctx.strokeStyle = '#b98f6a';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 - 5);
+      ctx.lineTo(x1 + (x2 - x1) * grow, y1 - 5 + (y2 - y1) * grow);
+      ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(x1, y1 + 1, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    if (shown >= 1) finish();
   };
   raf = requestAnimationFrame(frame);
 
   return {
     handoff,
     done,
-    skip() {
-      if (skipped) return;
-      skipped = true;
-      shown = 1;
-      condense = performance.now() - 520;
-    },
+    skip() { if (!skipped) { skipped = true; shown = 1; } },
   };
 }
