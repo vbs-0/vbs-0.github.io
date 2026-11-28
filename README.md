@@ -29,23 +29,27 @@ Live site: <https://vbs-0.github.io>.
 
 To change what `/` shows, edit `defaultVariant` in `site.config.ts`. The other addresses do not change.
 
-## In Motion (standalone Vite)
+## Descent (the new site, Vite)
 
 ```sh
 npm run motion:dev       # http://127.0.0.1:4350/
-npm run motion:build     # static site in dist-motion/
+npm run motion:build     # static site in dist-motion/, then the first-screen JS budget check
 npm run motion:preview   # http://127.0.0.1:4351/
-npm run motion:test      # test the production build in desktop and mobile Chrome
+npm run motion:test      # desktop and phone Chrome: content, intro, swarm, no-JS, reduced motion, axe, redirects
+npm run motion:perf      # phone profile with the CPU slowed 4x: frame median and long tasks
 ```
 
-Flow opens on `/`, Tide on `/tide/`, and Kiln on `/kiln/` in this preview. Vite builds the
-real project and resume content into each HTML page. The opening and animated vector
-scenes work without WebGL; use `?webgl=off` to see them. With JavaScript, GSAP runs the
-edition changes and project-image scroll motion, and three.js loads after the opening.
-The **Pause motion** checkbox also works without JavaScript. Reduced motion skips the
-opening, page cuts and scene animation.
+One page that follows the stack down and back up. A glyph loader condenses into the hero and
+hands over to an ASCII decode of the name. One particle swarm (a single three.js draw call)
+reshapes per layer: the `vbs` mark, interface panels, a twisted byte ribbon, a ledger, model
+clusters, a stacked die, a container a crane lifts out, and the real contribution calendar.
+The page darkens with depth and lightens again after the deploy.
 
-This Vite site is a separate build. The Astro site's routes and default are unchanged.
+Every fact comes from `src/content`; the page is static HTML built by `motion/template.ts`, so it
+reads without JavaScript. Without WebGL, or with reduced motion, each layer shows still art drawn
+from the same formations (`motion/fallback.ts`). **Pause motion** stops the swarm, marquee and
+reels. Old addresses (`/phone/`, `/work/<id>/` and the rest) are redirect pages into the new site.
+Add `?intro=on` to replay the opening and `?webgl=off` to see the still art.
 
 ## Run it
 

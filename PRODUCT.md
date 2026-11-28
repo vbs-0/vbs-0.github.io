@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-The existing editions use Astro static output, TypeScript and vanilla three.js. At the owner's request, In Motion is a separate Vite multipage build with GSAP and three.js. Both use one typed content source and ship the text as real HTML. No UI framework runs in the browser.
+The new default, Descent, is a Vite build (static HTML generated from the content at build time) with vanilla TypeScript, three.js, GSAP, Lenis and ascii-reveal. The earlier editions use Astro static output. Both use one typed content source and ship the text as real HTML. No UI framework runs in the browser.
 
 ## Users
 

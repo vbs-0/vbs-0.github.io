@@ -31,6 +31,9 @@ Read `README.md` first; product truth is `PRODUCT.md`.
 ```sh
 npm run verify        # astro check, vitest, build
 npm run test:e2e      # Playwright against the build, desktop and phone, with axe
+npm run motion:build  # Descent, the Vite site deployed at /, plus the first-screen JS budget
+npm run motion:test   # Descent in desktop and phone Chrome (start `npm run motion:preview` or let the config start it)
+npm run motion:perf   # Descent phone profile at 4x CPU slowdown
 ```
 
 Regenerate the posters (`npm run posters`, with `npm run dev` running) after changing the phone model,

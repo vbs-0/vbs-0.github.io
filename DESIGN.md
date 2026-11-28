@@ -33,20 +33,28 @@ the three.js scenes read the same values.
   touch screens or with WebGL off; the page is complete without them (rows carry an inline screenshot on touch).
 - **Signature:** the dust field and the work row's pointer picture.
 
-## In Motion (standalone Vite)
+## Descent (`/`, Vite)
 
-Motion starts on the first view, before any interaction or GPU setup. Flow opens in a
-sage field with twisting chartreuse and cyan ribbons. Tide puts a wide water scene
-under an editorial masthead and a chapter index beside the work. Kiln uses a coal-dark
-workbench and a rolling flame with separate, rising embers. Each cover follows the
-shape and direction of its material; GSAP swaps the page while the cover is opaque.
-Portfolio evidence remains in place while its images move slightly with scroll.
-
-The moving vector art is the first paint and the fallback, not a screenshot of the
-WebGL stage. The pause input freezes the vector art without JavaScript; with JavaScript
-it also stops the GPU and scroll effects. The renderer keeps a bounded resolution and
-gives way to the vector art on a slow device. Reduced motion gets the full content
-without the opener, loops or moving covers.
+- **World:** one request followed down the stack and back up. Depth is the organising idea: the
+  page gets darker as it goes deeper (surface `#eef0ec`, interface `#e2e6e3`, protocol `#c6cdcd`,
+  services `#2a333a`, models `#182026`, system `#0b0f13`), then the deploy lifts it back to the
+  surface for the record, the index and contact. Signal orange `#ff5a1f` marks what is hot: packets,
+  the scanned ledger row, the current calendar day.
+- **Type:** Archivo, wide and heavy for the name and claims (width up to 118%, weight 760–800),
+  normal width for reading. Monaspace Neon only for measured numbers, labels and glyphs.
+- **The swarm:** one `Points` draw call. All nine formations live in one float texture; the vertex
+  shader reads the current pair by `gl_VertexID`, animates each (twist, scan, migrate, lift) and
+  morphs between them with per-particle stagger and a flow turbulence that peaks mid-transition. The
+  cursor opens a hole in it. Protocol and system formations draw part of the swarm as hex glyphs.
+- **Signature moments:** the loader's glyph field condenses onto the hero text and the name decodes
+  out of it (ascii-reveal, MIT); every measured number decodes once when it first comes into view;
+  the crane lifts the container as the ops layer scrolls; the day counter walks the real
+  contribution calendar (`day = round(p × days)`).
+- **Showcases:** screenshot reels where every frame is a function of one time value; they advance
+  slowly while visible and can be scrubbed.
+- **Budgets:** 52 KB of first-screen JavaScript (limit 150 KB, checked by `npm run motion:build`);
+  three.js loads after first paint; phone profile at 4x CPU slowdown holds a 16.7 ms frame median
+  with no long task over 200 ms (`npm run motion:perf`).
 
 ## Motion editions
 

@@ -11,8 +11,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1100, height: 800 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'], channel: 'chrome', deviceScaleFactor: 1 } },
+    { name: 'desktop', testIgnore: /perf\.spec/, use: { viewport: { width: 1100, height: 800 } } },
+    { name: 'mobile', testIgnore: /perf\.spec/, use: { ...devices['Pixel 7'], channel: 'chrome', deviceScaleFactor: 1 } },
+    { name: 'perf', testMatch: /perf\.spec/, use: { ...devices['Pixel 7'], channel: 'chrome', deviceScaleFactor: 1 } },
   ],
   webServer: {
     command: 'npm run motion:preview',

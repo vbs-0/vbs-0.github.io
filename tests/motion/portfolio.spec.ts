@@ -1,110 +1,133 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 import sharp from 'sharp';
+import { profile, projects } from '../../src/content';
 
-const editions = [
-  { path: '/', id: 'flow', title: 'Software in motion.' },
-  { path: '/tide/', id: 'tide', title: 'Built below the surface.' },
-  { path: '/kiln/', id: 'kiln', title: 'Build it. Prove it.' },
-];
-
-async function sampledFrame(stage: Locator): Promise<Buffer> {
-  return sharp(await stage.screenshot()).resize(120, 90).removeAlpha().raw().toBuffer();
+async function frame(target: Locator): Promise<Buffer> {
+  return sharp(await target.screenshot()).resize(160, 100).removeAlpha().raw().toBuffer();
+}
+function changed(a: Buffer, b: Buffer): number {
+  let n = 0;
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i]! - b[i]!) > 12) n++;
+  return n / a.length;
 }
 
-function changed(left: Buffer, right: Buffer): number {
-  let pixels = 0;
-  for (let i = 0; i < left.length; i++) {
-    if (Math.abs(left[i]! - right[i]!) > 14) pixels++;
-  }
-  return pixels / left.length;
-}
-
-for (const { path, id, title } of editions) {
-  test(`${id} moves by itself when WebGL is unavailable`, async ({ page }) => {
-    await page.goto(`${path}?webgl=off`);
-    const stage = page.locator('[data-stage]');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-    await expect(stage).toHaveAttribute('data-render', 'css');
-    // Compare frames after the one-shot opening, not the opening against the resting art.
-    await stage.locator('.scene-matte').evaluate(async (node) => {
-      await Promise.all(node.getAnimations().map((animation) => animation.finished));
-    });
-    const first = await sampledFrame(stage);
-    await expect.poll(async () => changed(first, await sampledFrame(stage))).toBeGreaterThan(.025);
-    await page.getByRole('checkbox', { name: 'Pause motion' }).check();
-    await expect(page.getByRole('checkbox', { name: 'Pause motion' })).toBeChecked();
-    const paused = await sampledFrame(stage);
-    await page.waitForTimeout(200);
-    expect(changed(paused, await sampledFrame(stage))).toBeLessThan(.005);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
-  });
-
-  test(`${id} draws moving WebGL frames without shader errors`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto(path);
-    const stage = page.locator('[data-stage]');
-    await expect(stage).toHaveAttribute('data-render', 'webgl', { timeout: 15_000 });
-    await expect(page.locator('[data-stage] .scene-fallback')).toBeHidden();
-    const first = await sampledFrame(stage);
-    await expect.poll(async () => changed(first, await sampledFrame(stage))).toBeGreaterThan(.02);
-    expect(errors).toEqual([]);
-  });
-
-  test(`${id} retains readable content and a working resume and contact with JavaScript off`, async ({ browser, baseURL, isMobile, viewport }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false, viewport, isMobile, hasTouch: isMobile });
-    try {
-      const page = await context.newPage();
-      await page.goto(`${baseURL}${path}`);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-      await expect(page.getByText('Veerabhadra Swami Challagali', { exact: true }).first()).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'More work' })).toBeVisible();
-      await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
-      await expect(page.locator('a[href^="tel:"]')).toBeVisible();
-      const resume = await page.locator('.top a[download]').getAttribute('href');
-      const response = await page.request.get(`${baseURL}${resume}`);
-      expect(response.status()).toBe(200);
-      expect(response.headers()['content-type']).toContain('application/pdf');
-    } finally { await context.close(); }
-  });
-
-  test(`${id} passes the axe contrast and accessibility checks`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(path);
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(results.violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
-  });
-}
-
-test('changing editions plays a cover and reveal and reaches a linked portfolio', async ({ page }) => {
-  await page.addInitScript(() => {
-    new MutationObserver((records) => {
-      if (records.some(({ target, attributeName, oldValue }) =>
-        attributeName === 'data-color' && target instanceof HTMLElement && target.hasAttribute('data-transit') && oldValue === null,
-      )) {
-        sessionStorage.setItem(`cut:${location.pathname}`, 'played');
-      }
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-color'], attributeOldValue: true });
-  });
-  await page.goto('/?webgl=off');
-  await expect(page.getByRole('checkbox', { name: 'Pause motion' })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Choose a motion edition' }).getByRole('link', { name: 'Tide' }).click();
-  await expect(page).toHaveURL(/\/tide\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
-  expect(await page.evaluate(() => [sessionStorage.getItem('cut:/'), sessionStorage.getItem('cut:/tide/')])).toEqual(['played', 'played']);
-  await expect(page.locator('[data-transit]')).toBeHidden();
+test('loads without errors and says who this is, with every contact route', async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto('/?intro=off');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('Challagali');
+  await expect(page.locator(`a[href="mailto:${profile.email}"]:visible`).first()).toBeVisible();
+  await expect(page.locator(`a[href="tel:${profile.phone.e164}"]`)).toHaveCount(1);
+  const resume = await page.locator('.bar a[download]').getAttribute('href');
+  const pdf = await request.get(resume!);
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()['content-type']).toContain('application/pdf');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  for (const p of projects) await expect(page.locator(`#p-${p.id}`)).toHaveCount(1);
+  expect(errors).toEqual([]);
 });
 
-test('reduced motion skips graphics effects but retains edition switching', async ({ page }) => {
+test('the intro boots, condenses and hands over to the hero, and can be skipped', async ({ page }) => {
+  await page.goto('/?intro=on');
+  await expect(page.locator('html')).toHaveClass(/intro/);
+  await expect(page.locator('[data-loader]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Skip intro' })).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/intro/, { timeout: 6000 });
+  await expect(page.locator('[data-loader]')).toBeHidden({ timeout: 3000 });
+  await expect(page.locator('h1')).toBeVisible();
+
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('/?intro=on');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/intro/, { timeout: 2000 });
+});
+
+test('the swarm draws moving frames once it boots', async ({ page }) => {
+  test.slow();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto('/?intro=off');
+  await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 15000 });
+  const canvas = page.locator('[data-swarm]');
+  const a = await frame(canvas);
+  await expect.poll(async () => changed(a, await frame(canvas)), { timeout: 8000 }).toBeGreaterThan(0.004);
+  expect(errors).toEqual([]);
+});
+
+test('scrolling a layer into view names it in the bar and the layer gauge', async ({ page, isMobile }) => {
+  await page.goto('/?intro=off');
+  await page.locator('#protocol').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY + 60));
+  await expect(page.locator('[data-depth-name]')).toHaveText('Protocols and crypto');
+  if (!isMobile) await expect(page.locator('.gauge a[aria-current="location"]')).toHaveAttribute('href', '#protocol');
+  await page.locator('#record').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY + innerHeight * 0.6));
+  await expect(page.locator('[data-day-now]')).toContainText(/Day \d+ of \d+/);
+});
+
+test('reduced motion gets the whole page, still art and no intro or swarm', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?intro=on');
+  await expect(page.locator('html')).not.toHaveClass(/intro/);
+  await expect(page.locator('[data-loader]')).toBeHidden();
+  await expect(page.locator('#interface .art-wrap')).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.locator('html')).not.toHaveClass(/\bgl\b/);
+  await expect(page.locator('#p-pam h3')).toBeVisible();
+  await expect(page.locator('.reveal')).toHaveCount(0);
+});
+
+test('without WebGL the still art stands in for the swarm', async ({ page }) => {
+  await page.goto('/?intro=off&webgl=off');
+  await page.waitForTimeout(1000);
+  await expect(page.locator('html')).not.toHaveClass(/\bgl\b/);
+  await expect(page.locator('#top .art-wrap')).toBeVisible();
+});
+
+test('without JavaScript every fact, project and contact route is readable', async ({ browser, baseURL, isMobile, viewport }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport, isMobile, hasTouch: isMobile });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/`);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('[data-loader]')).toBeHidden();
+    for (const p of projects) await expect(page.locator(`#p-${p.id} h3`)).toBeVisible();
+    await expect(page.locator(`a[href="mailto:${profile.email}"]:visible`).first()).toBeVisible();
+    await expect(page.getByText('Shipped, day by day.')).toBeVisible();
+  } finally { await context.close(); }
+});
+
+test('passes axe (WCAG 2.2 AA)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const stage = page.locator('[data-stage]');
-  await expect(page.getByRole('checkbox', { name: 'Pause motion' })).toBeHidden();
-  expect(await stage.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
-  await page.getByRole('navigation', { name: 'Choose a motion edition' }).getByRole('link', { name: 'Kiln' }).click();
-  await expect(page).toHaveURL(/\/kiln\/$/);
-  await expect(page.locator('[data-stage]')).toHaveAttribute('data-render', 'css');
-  await expect(page.locator('[data-transit]')).toBeHidden();
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+});
+
+test('old addresses send visitors to the right place', async ({ page }) => {
+  await page.goto('/phone/');
+  await expect(page).toHaveURL(/\/(\?.*)?$/);
+  await page.goto('/work/pam/');
+  await expect(page).toHaveURL(/#p-pam$/);
+});
+
+test('a reel scrubs through its screens', async ({ page }) => {
+  await page.goto('/?intro=off');
+  const reel = page.locator('#p-pam [data-reel]');
+  await reel.scrollIntoViewIfNeeded();
+  const scrub = reel.locator('[data-reel-scrub]');
+  await scrub.fill('200');
+  await expect(reel.locator('[data-reel-index]')).toHaveText('3');
+});
+
+test('Pause motion stops the moving parts and survives a reload', async ({ page }) => {
+  await page.goto('/?intro=off');
+  const pause = page.getByRole('button', { name: 'Pause motion' });
+  await pause.click();
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveClass(/paused/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Pause motion' })).toHaveAttribute('aria-pressed', 'true');
 });

@@ -224,23 +224,43 @@ const kilnPaper = {
 };
 export const editionsPalette = { bg: '#f6f5ef', ink: '#22271f', muted: '#50594f', rule: '#b9c3b6', accent: '#2b5142' };
 
-export const motionPalettes = {
-  flow: {
-    paper: '#e8ecdf', surface: '#f5f7ef', ink: '#12231b', muted: '#435449', rule: '#a9b6a6',
-    button: '#192d23', 'button-ink': '#f3f9ea', stage: '#0d221e', deep: '#071610',
-    accent: '#d1ff70', beam: '#7ce5fb', peak: '#f1ffbc', shade: '#2f8892', art: '#e5ffec',
-  },
-  tide: {
-    paper: '#e5eff6', surface: '#f2f8fb', ink: '#122b44', muted: '#405c70', rule: '#a3b9c7',
-    button: '#103453', 'button-ink': '#f4fbff', stage: '#143750', deep: '#051929',
-    accent: '#91eeed', beam: '#86cffa', peak: '#e8fffd', shade: '#1c7294', art: '#ddfbfc',
-  },
-  kiln: {
-    paper: '#191411', surface: '#261c17', ink: '#f7eade', muted: '#cdb8a8', rule: '#745a4b',
-    button: '#ff975e', 'button-ink': '#281309', stage: '#27110e', deep: '#100d0c',
-    accent: '#ff7139', beam: '#ffaf4a', peak: '#fff0af', shade: '#8e261c', art: '#ffe6d3',
-  },
-} as const satisfies Record<string, Palette>;
+/**
+ * Descent: the page gets darker the deeper it goes into the stack, then the deploy lifts it back up.
+ * One background per depth, two inks (one for light depths, one for dark), and one signal colour.
+ */
+export const descentPalette = {
+  surface: '#eef0ec',
+  interface: '#e2e6e3',
+  protocol: '#c6cdcd',
+  services: '#2a333a',
+  models: '#182026',
+  system: '#0b0f13',
+  ink: '#0d1116',
+  inkMuted: '#424b53',
+  paper: '#eef0ec',
+  paperMuted: '#a9b4ba',
+  rule: '#bfc7c5',
+  ruleDark: '#3a4650',
+  signal: '#ff5a1f',
+  signalInk: '#8f2c05',
+  signalLight: '#ff7c4a',
+  particleInk: '#10151b',
+  particleLight: '#dbe4e8',
+} as const satisfies Palette;
+
+/** Text pairs that must pass, as [foreground, background, minimum ratio]. */
+export const descentContrastPairs: Array<[keyof typeof descentPalette, keyof typeof descentPalette, number]> = [
+  ...(['surface', 'interface', 'protocol'] as const).flatMap((bg) => [
+    ['ink', bg, 7] as [keyof typeof descentPalette, keyof typeof descentPalette, number],
+    ['inkMuted', bg, 4.5] as [keyof typeof descentPalette, keyof typeof descentPalette, number],
+    ['signalInk', bg, 4.5] as [keyof typeof descentPalette, keyof typeof descentPalette, number],
+  ]),
+  ...(['services', 'models', 'system'] as const).flatMap((bg) => [
+    ['paper', bg, 7] as [keyof typeof descentPalette, keyof typeof descentPalette, number],
+    ['paperMuted', bg, 4.5] as [keyof typeof descentPalette, keyof typeof descentPalette, number],
+    ['signalLight', bg, 4.5] as [keyof typeof descentPalette, keyof typeof descentPalette, number],
+  ]),
+];
 
 export const palettes: Record<VariantId, Record<Theme, Palette>> = {
   studio, film, graph, phone, manual, classic,

@@ -12,9 +12,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "motion:dev": "vite --config vite.motion.config.ts",
-    "motion:build": "vite build --config vite.motion.config.ts",
+    "motion:build": "vite build --config vite.motion.config.ts && node scripts/motion-budget.mjs dist-motion",
     "motion:preview": "vite preview --config vite.motion.config.ts",
-    "motion:test": "playwright test --config playwright.motion.config.ts",
+    "motion:test": "playwright test --config playwright.motion.config.ts --project=desktop --project=mobile",
     "check": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -22,7 +22,9 @@
     "sync:shots": "node scripts/fetch-screenshots.mjs",
     "posters": "node scripts/capture-posters.mjs",
     "film:art": "node scripts/print-film-plates.mjs",
-    "verify": "npm run check && npm run test && npm run build"
+    "verify": "npm run check && npm run test && npm run build",
+    "motion:budget": "node scripts/motion-budget.mjs dist-motion",
+    "motion:perf": "playwright test --config playwright.motion.config.ts --project=perf --workers=1"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
@@ -39,6 +41,7 @@
     "@fontsource/bagel-fat-one": "5.3.0",
     "@fontsource/courier-prime": "5.3.0",
     "@fontsource/monaspace-neon": "5.3.0",
+    "ascii-reveal": "0.3.0",
     "astro": "7.4.13",
     "gsap": "3.15.1",
     "lenis": "1.3.27",

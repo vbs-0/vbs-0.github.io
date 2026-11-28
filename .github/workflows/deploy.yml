@@ -37,11 +37,12 @@ jobs:
         run: git diff --quiet src/data/github.json && echo "GitHub data unchanged." || echo "::notice::GitHub data changed since the last commit; this build uses the fresh copy."
       - run: npm run check
       - run: npm test
-      - run: npm run build
+      - name: Build Descent, the site served at /
+        run: npm run motion:build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist-motion
 
   e2e:
     runs-on: ubuntu-latest
@@ -57,8 +58,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npm run test:e2e
+      - run: npm run motion:build
+      - run: npm run motion:test
 
   deploy:
     runs-on: ubuntu-latest
