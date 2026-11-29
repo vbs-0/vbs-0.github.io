@@ -35,7 +35,7 @@ let secs: Sec[] = [];
 let paused = root.classList.contains('paused');
 let current = '';
 let lastDay = -1;
-let cloth: { point(x: number, y: number): void; setActive(on: boolean): void } | null = null;
+let diorama: { point(x: number, y: number): void; setActive(on: boolean): void; setProgress(p: number): void } | null = null;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -86,6 +86,7 @@ function update(): void {
     }
   }
   reels.forEach((r) => r.inView && r.render());
+  diorama?.setProgress(heroProgress());
 }
 
 // ---------------------------------------------------------------- headings and reveals
@@ -189,7 +190,7 @@ function setPaused(on: boolean): void {
   root.classList.toggle('paused', on);
   pauseButton.setAttribute('aria-pressed', String(on));
   try { sessionStorage.setItem('vbs-seam-paused', on ? '1' : '0'); } catch { /* storage may be blocked */ }
-  cloth?.setActive(!on);
+  diorama?.setActive(!on);
 }
 pauseButton.addEventListener('click', () => setPaused(!paused));
 if (motionToggle && systemReduced) {
@@ -238,33 +239,40 @@ document.addEventListener('click', (e) => {
   else { target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); focus(); }
 });
 
-const clothEl = $('.cloth');
-clothEl?.addEventListener('pointermove', (e) => {
-  if (!cloth || e.pointerType === 'touch') return;
-  const r = clothEl.getBoundingClientRect();
-  cloth.point((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+const popupEl = $('.popup');
+popupEl?.addEventListener('pointermove', (e) => {
+  if (!diorama || e.pointerType === 'touch') return;
+  const r = popupEl.getBoundingClientRect();
+  diorama.point((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
 }, { passive: true });
 
 // ---------------------------------------------------------------- the cloth, after first paint
-async function bootCloth(): Promise<void> {
+async function bootDiorama(): Promise<void> {
   if (noGl) return;
-  const canvas = $<HTMLCanvasElement>('[data-cloth]')!;
+  const canvas = $<HTMLCanvasElement>('[data-diorama]')!;
   try {
     await document.fonts.ready;
-    const { createCloth } = await import('./cloth');
-    const name = $('.hero h1')?.textContent?.trim().split(/\s+/) ?? [];
-    cloth = createCloth(canvas, {
-      name: name.length > 3 ? [name.slice(0, 2).join(' '), name.slice(2).join(' ')] : name,
-      maxDpr: innerWidth < 700 ? 1.3 : 1.8,
+    const { createDiorama } = await import('./diorama');
+    diorama = createDiorama(canvas, {
+      maxDpr: innerWidth < 700 ? 1.25 : 1.7,
       onLost: () => root.classList.remove('gl'),
       onRestored: () => root.classList.add('gl'),
-      onFirstFrame: () => root.classList.add('gl'),
+      onFirstFrame: () => { root.classList.add('gl'); diorama?.setProgress(heroProgress()); },
     });
-    cloth.setActive(!paused);
+    diorama.setActive(!paused);
+    diorama.setProgress(heroProgress());
   } catch (err) {
-    console.warn('The cloth is unavailable; showing the printed sheet.', err);
-    cloth = null;
+    console.warn('The diorama is unavailable; showing the printed sheet.', err);
+    diorama = null;
   }
+}
+
+/** 0 while the hero fills the screen, 1 once it has scrolled most of the way out: the cards stand up. */
+function heroProgress(): number {
+  const hero = $('#top');
+  if (!hero) return 1;
+  const r = hero.getBoundingClientRect();
+  return Math.min(1, Math.max(0, (innerHeight * 0.12 - r.top) / (innerHeight * 0.55)));
 }
 
 // ---------------------------------------------------------------- boot
@@ -290,14 +298,14 @@ if (root.classList.contains('intro')) {
   void run.handoff.then(() => {
     root.classList.remove('intro');
     heroCopy.classList.add('in');
-    window.setTimeout(() => void bootCloth(), 40);
+    window.setTimeout(() => void bootDiorama(), 40);
   });
   void run.done.then(afterIntro);
 } else {
   heroCopy.classList.add('in');
   afterIntro();
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  const start = () => void bootCloth();
+  const start = () => void bootDiorama();
   if (document.readyState === 'complete') idle ? idle(start, { timeout: 600 }) : setTimeout(start, 120);
   else addEventListener('load', () => (idle ? idle(start, { timeout: 600 }) : setTimeout(start, 120)), { once: true });
 }

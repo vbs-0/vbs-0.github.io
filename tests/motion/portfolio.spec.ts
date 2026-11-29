@@ -45,14 +45,14 @@ test('the intro boots, condenses and hands over to the hero, and can be skipped'
   await expect(page.locator('html')).not.toHaveClass(/intro/, { timeout: 2000 });
 });
 
-test('the cloth prints and moves once it boots', async ({ page }) => {
+test('the pop-up diorama prints and stands up once it boots', async ({ page }) => {
   test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/?intro=off');
   await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 15000 });
-  const canvas = page.locator('[data-cloth]');
+  const canvas = page.locator('[data-diorama]');
   const a = await frame(canvas);
   await expect.poll(async () => changed(a, await frame(canvas)), { timeout: 8000 }).toBeGreaterThan(0.001);
   expect(errors).toEqual([]);
@@ -88,7 +88,7 @@ test('reduced motion gets a calm page with a gentle swarm and an opt-in to full 
 test('reduced motion without WebGL shows the still art', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?webgl=off');
-  await expect(page.locator('[data-cloth-fallback]')).toBeVisible();
+  await expect(page.locator('[data-diorama-fallback]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.classList.contains('gl'))).toBe(false);
 });
 
@@ -96,7 +96,7 @@ test('without WebGL the still art stands in for the swarm', async ({ page }) => 
   await page.goto('/?intro=off&webgl=off');
   await page.waitForTimeout(1000);
   await expect(page.locator('html')).not.toHaveClass(/\bgl\b/);
-  await expect(page.locator('[data-cloth-fallback]')).toBeVisible();
+  await expect(page.locator('[data-diorama-fallback]')).toBeVisible();
 });
 
 test('without JavaScript every fact, project and contact route is readable', async ({ browser, baseURL, isMobile, viewport }) => {

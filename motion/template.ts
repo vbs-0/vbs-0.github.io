@@ -167,14 +167,12 @@ export function renderPage(base: string, media: MediaMap): string {
           <a class="link" href="${resume}" download>Résumé (PDF) ${down}</a>
         </div>
       </div>
-      <div class="cloth">
-        <span class="rod" aria-hidden="true"></span>
-        <div class="cloth-sheet">
-          <canvas data-cloth aria-hidden="true"></canvas>
-          <div class="cloth-print" data-cloth-fallback aria-hidden="true"><span>${esc(firstLine)}</span><span>${esc(restLine)}</span><em>SOFTWARE ENGINEER · AI / ML</em></div>
-          <span class="hem" aria-hidden="true"></span>
+      <div class="popup" data-popup>
+        <div class="popup-stage">
+          <canvas data-diorama aria-hidden="true"></canvas>
+          <div class="popup-print" data-diorama-fallback aria-hidden="true"><span>${esc(firstLine)}</span><span>${esc(restLine)}</span><em>SIX LAYERS, CUT AND FOLDED</em></div>
         </div>
-        <p class="cloth-note" aria-hidden="true">Cotton, printed in indigo</p>
+        <p class="popup-note" aria-hidden="true">Pop-up diorama, cut and printed</p>
       </div>
     </section>
     ${layers.map((_, i) => layerSheet(i, media, base)).join('')}
