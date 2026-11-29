@@ -29,6 +29,25 @@ Live site: <https://vbs-0.github.io>.
 
 To change what `/` shows, edit `defaultVariant` in `site.config.ts`. The other addresses do not change.
 
+## Paper world (the site that deploys)
+
+```sh
+npm run paper:dev      # http://127.0.0.1:5173/
+npm run paper:build    # static site in paper/dist/
+npm run paper:preview  # http://127.0.0.1:4362/
+npm run paper:test     # desktop and phone: content, contact routes, axe, no sideways scroll
+```
+
+`paper/` is a pop-up paper world built with the papercraft skill (github.com/xikhar/papercraft, MIT):
+eight dioramas on one kolam-chalked road (workshop, PAM street, StudEase college, QuantumLink towers,
+the tinkerer's yard, the eagle, milestones, the post office). The camera glides along the road as you
+scroll, each place rises from flat on hinges when the camera arrives, and the text lives in deckled
+paper panels that unfold from their crease. Its facts live in `paper/src/data.ts`; check them against
+`src/content` when content changes.
+
+The GitHub Pages workflow builds `paper/dist`. `motion/` (Descent) and the Astro editions remain in the
+repository as alternates; they are not deployed.
+
 ## Descent (the new site, Vite)
 
 ```sh

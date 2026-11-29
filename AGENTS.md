@@ -34,6 +34,8 @@ npm run test:e2e      # Playwright against the build, desktop and phone, with ax
 npm run motion:build  # Descent, the Vite site deployed at /, plus the first-screen JS budget
 npm run motion:test   # Descent in desktop and phone Chrome (start `npm run motion:preview` or let the config start it)
 npm run motion:perf   # Descent phone profile at 4x CPU slowdown
+npm run paper:build   # the pop-up paper world that deploys (paper/dist)
+npm run paper:test    # its desktop and phone smoke tests, with axe
 ```
 
 Regenerate the posters (`npm run posters`, with `npm run dev` running) after changing the phone model,

@@ -8,8 +8,8 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 
-const root = resolve('dist');
-const port = Number(process.argv[2] ?? 4322);
+const root = resolve(process.argv[2] ?? 'dist');
+const port = Number(process.argv[3] ?? 4322);
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -33,7 +33,7 @@ function fileFor(urlPath) {
   const decoded = decodeURIComponent(urlPath.split('?')[0]);
   // Drop leading slashes, then refuse anything that tries to climb out of dist.
   const rel = normalize(decoded).replace(/^[/]+/, '');
-  if (rel.startsWith('..')) return join(root, '404.html');
+  if (rel.startsWith('..')) return join(root, '__missing__');
   let file = join(root, rel);
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`;
@@ -43,7 +43,17 @@ function fileFor(urlPath) {
 createServer((req, res) => {
   const file = fileFor(req.url ?? '/');
   const ok = existsSync(file) && statSync(file).isFile();
-  const target = ok ? file : join(root, '404.html');
-  res.writeHead(ok ? 200 : 404, { 'content-type': types[extname(target)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
-  createReadStream(target).pipe(res);
+  if (!ok) {
+    const notFound = join(root, '404.html');
+    if (existsSync(notFound)) {
+      res.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      createReadStream(notFound).pipe(res);
+    } else {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('Not found');
+    }
+    return;
+  }
+  res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+  createReadStream(file).pipe(res);
 }).listen(port, '127.0.0.1', () => console.log(`serving dist on http://127.0.0.1:${port}`));

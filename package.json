@@ -25,7 +25,11 @@
     "verify": "npm run check && npm run test && npm run build",
     "motion:budget": "node scripts/motion-budget.mjs dist-motion",
     "motion:perf": "playwright test --config playwright.motion.config.ts --project=perf --workers=1",
-    "motion:tex": "node scripts/seam-textures.mjs"
+    "motion:tex": "node scripts/seam-textures.mjs",
+    "paper:dev": "vite --config paper/vite.config.js",
+    "paper:build": "vite build --config paper/vite.config.js",
+    "paper:preview": "node scripts/serve-dist.mjs paper/dist 4362",
+    "paper:test": "playwright test --config playwright.paper.config.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
@@ -56,6 +60,7 @@
     "sharp": "0.35.5",
     "typescript": "6.0.3",
     "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4",
     "vitest": "5.1.1"
   }
 }
