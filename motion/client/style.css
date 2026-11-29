@@ -257,3 +257,55 @@ button { font: inherit; color: inherit; }
   .reveal, .wi { opacity: 1 !important; transform: none !important; }
   .sheet--cloth { color: var(--c-ink); background: none; }
 }
+
+/* ---------------------------------------------------------------- papercraft: cut edges, layered print, hinges
+   From the papercraft material model: a thin dark cut edge with a pale lip on the lit side, layered prints
+   that drop a short warm shadow, soft shadows tinted by the world, and motion that rotates about a crease. */
+:root { --cut: color-mix(in srgb, #3b2b1a 52%, transparent); --lip: rgba(255, 253, 246, .55); --warm-shadow: rgba(96, 62, 26, .55); }
+
+.card, .diagram-frame, .sewn, .tag-btn, .reel-frame, .cloth-sheet, .loader-skip {
+  box-shadow:
+    inset 0 0 0 1.4px var(--cut),
+    inset 0 1.6px 0 var(--lip),
+    inset 1.4px 0 0 color-mix(in srgb, var(--lip) 70%, transparent),
+    inset 0 -10px 16px -14px color-mix(in srgb, #3b2b1a 30%, transparent),
+    0 12px 20px -16px var(--warm-shadow);
+}
+.sheet--cloth .card, .sheet--cloth .diagram-frame {
+  box-shadow:
+    inset 0 0 0 1.4px color-mix(in srgb, #0d1a26 70%, transparent),
+    inset 0 1.6px 0 color-mix(in srgb, var(--c-paper) 42%, transparent),
+    0 14px 22px -18px rgba(0, 0, 0, .7);
+}
+/* every card is a small layered print: a band of ink across the top, a motif row beneath it */
+.card { position: relative; }
+.card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px;
+  background:
+    linear-gradient(90deg, var(--accent) 0 34%, transparent 34% 38%, color-mix(in srgb, var(--accent) 55%, transparent) 38% 58%, transparent 58% 62%, color-mix(in srgb, var(--accent) 30%, transparent) 62% 74%, transparent 74%);
+  box-shadow: 0 1.5px 0 color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.card-head, .card > p, .card .metrics, .card .reel, .card .card-links, .card .notes { position: relative; }
+/* contact shadow where a card meets the sheet */
+.card::after {
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: -7px; height: 9px; z-index: -1;
+  background: radial-gradient(50% 100% at 50% 0%, var(--warm-shadow), transparent 72%);
+  opacity: .5; filter: blur(2px);
+}
+/* the banner's contact shadow on the sheet below it */
+.cloth::after {
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: -14px; height: 20px; z-index: -1;
+  background: radial-gradient(50% 100% at 50% 0%, var(--warm-shadow), transparent 74%);
+  opacity: .55; filter: blur(3px);
+}
+/* reveals rotate about their bottom crease, overshoot and quiver, and settle inside a second */
+.js:not(.rm) .reveal {
+  transform: translateY(14px) scaleY(.9);
+  transform-origin: 50% 100%;
+  transition: opacity .55s ease-out, transform .95s cubic-bezier(.18, 1.45, .34, 1);
+  transition-delay: calc(var(--k, 0) * 70ms);
+}
+.js:not(.rm) .reveal.in { transform: none; transition: opacity .3s ease-out, transform .95s cubic-bezier(.18, 1.45, .34, 1); }
+.js.rm .reveal { transform: none !important; }
+.w .wi { transform: translate3d(0, 110%, 0); }
+.in .wi, .hero-copy.in .wi { transform: none; transition-timing-function: cubic-bezier(.18, 1.45, .34, 1); }
