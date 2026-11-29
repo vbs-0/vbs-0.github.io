@@ -529,7 +529,7 @@ function applyTooth(g, W, H, a) {
 let _onPrint = null;
 export function onPrint(fn) { _onPrint = fn; }
 
-export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed = 1, paint = null, maxPx = 2048, bleed = null, tooth = 0.45, effects = 1, holes = null } = {}) {
+export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed = 1, paint = null, maxPx = 384, bleed = null, tooth = 0.45, effects = 1, holes = null } = {}) {
   const t0 = performance.now();
   // effects: 0 = layers print flat (no lip / shadow / shade / cut edge): for pieces the lens blurs anyway (far, near)
   // holes: outlines cut out of the card (a door you walk through, windows, the gaps between rungs or spokes), in shape

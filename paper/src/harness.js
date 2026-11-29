@@ -135,7 +135,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   const ASPECT = (() => { const p = pair(Q.get('aspect') ?? aspect, /^([\d.]+)\s*[:x/]\s*([\d.]+)$/i); return p ? p[0] / p[1] : typeof aspect === 'number' ? aspect : null; })();
   function frameBox() {   // drawing size (CSS px; times pr = device px), its size on screen (cw x ch) and pixel ratio
     if (SIZE) { const k = Math.min(1, innerWidth / SIZE[0], innerHeight / SIZE[1]); return { w: SIZE[0], h: SIZE[1], cw: SIZE[0] * k, ch: SIZE[1] * k, pr: SS }; }
-    const pr = Math.min(3, Math.min(devicePixelRatio, 2) * SS);
+    const pr = Math.min(1.25, Math.min(devicePixelRatio, 2) * SS) * 0.75;
     if (ASPECT) { const cw = Math.min(innerWidth, innerHeight * ASPECT), ch = cw / ASPECT; return { w: Math.round(cw), h: Math.round(ch), cw, ch, pr }; }
     return { w: innerWidth, h: innerHeight, cw: innerWidth, ch: innerHeight, pr };
   }
@@ -269,10 +269,10 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
    * (the same along any polyline, e.g. P2.pathLine(ctrl).pts: across the view too), drifts(fn, { n, inside }) (marks gathered
    * in drifts: fn(px, py) at clustered sheet positions) }. Then the paper is multiplied in and the sheet laid down.
    */
-  function printGround(draw, { ppu = 22, seed = 20 } = {}) {
+  function printGround(draw, { ppu = 7, seed = 20 } = {}) {
     const G = bounds, gw = G.x1 - G.x0, gd = G.z1 - G.z0, W = Math.round(gw * ppu), H = Math.round(gd * ppu), rnd = P2.rng(seed);
     // the sheet prints finer with the frame (PRINT), inside browser canvas limits; draw works in ppu pixels regardless
-    const k = Math.min(PRINT, 16000 / Math.max(W, H), Math.sqrt(1.2e8 / (W * H))), dens = gw * gd / AREA0;
+    const k = Math.min(PRINT, 16000 / Math.max(W, H), Math.sqrt(1.2e8 / (W * H)), 2048 / Math.max(W, H)), dens = gw * gd / AREA0;
     const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
     const g = c.getContext('2d');
     g.setTransform(k, 0, 0, k, 0, 0);
@@ -426,8 +426,8 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     const box = pts ? P2.bbox(pts) : { h: height };
     // pieces the lens blurs (the far rows, the big near cards) print flat and coarse: the build is ~2x faster and nothing
     // visible changes; a roaming camera (?walk, ?roam) prints everything fully
-    const sharp = effects ?? (parent || flags.TEST || flags.ROAM || sharpAt(x, z) ? 1 : 0);
-    const opts = { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: edge / scale, pxPerUnit: (sharp ? 40 : 28) * res / scale, effects: sharp, materials };
+    const sharp = effects ?? (parent || flags.TEST || sharpAt(x, z) ? 1 : 0);
+    const opts = { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: edge / scale, pxPerUnit: (sharp ? 16 : 11) * res / scale, effects: sharp, materials };
     const kind = cross === true ? 'full' : cross || null;
     if (kind && !CROSS[kind]) throw new Error(`popup: cross must be true, 'full', 'half', 'half-front' or 'quarter' (got ${cross})`);
     if (yaw === null) yaw = node || parent ? 0 : autoYaw(x, z, kind, angle);
@@ -469,9 +469,9 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   /** printed(pts, paint, { res, cross, holes }): print once, stamp many (popup's `materials`): the print of a card cut
    *  to pts, at full quality (res as popup's). cross: true for a print that crosses will use (both faces printed). */
   const printed = (pts, paint, { res = 1, cross = false, holes = null } = {}) =>
-    makeCard(pts, { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: 0.08, pxPerUnit: 40 * res, effects: 1, back: cross ? 'mirror' : 'kraft', holes }).material;
+    makeCard(pts, { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: 0.08, pxPerUnit: 15 * res, effects: 1, back: cross ? 'mirror' : 'kraft', holes }).material;
   /** Settings for a card you make yourself (layeredCard, a construction) so it prints like popup's own (res as popup's). */
-  const cardOpts = (x, z, scale = 1, parent = null, res = 1) => { const sharp = parent || flags.TEST || flags.ROAM || sharpAt(x, z) ? 1 : 0; return { paper, thickness: 0.08, edgeWidth: 0.08 / scale, pxPerUnit: (sharp ? 40 : 28) * res / scale, effects: sharp, seed: seedN++ * 31 }; };
+  const cardOpts = (x, z, scale = 1, parent = null, res = 1) => { const sharp = parent || flags.TEST || flags.ROAM || sharpAt(x, z) ? 1 : 0; return { paper, thickness: 0.08, edgeWidth: 0.08 / scale, pxPerUnit: (sharp ? 16 : 11) * res / scale, effects: sharp, seed: seedN++ * 31 }; };
   /** A practical light (lamp, lit door, brazier): a warm pool at dusk and night, k = relative power. */
   const lamp = (x, y, z, k = 1, dist = 10) => lamps.push([x, y, z, k, dist]);
   /** A group whose printed panes glow (P.glow): dim by day, lit at dusk and night. */
@@ -492,13 +492,12 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   function start() {
     const hero = H.hero;   // optional: place-only dioramas, scrolling worlds & orbital films need no walking hero
     const L = { target: new THREE.Vector3(-1, 0, -12), keyDir: [-0.8, 0.95, 0.55], key: '#ffdcb2', keyIntensity: 3.0, fill: '#f2dcc2', fillIntensity: 0.8,
-      fillDir: [0.45, 0.5, 1.0], sky: '#fff0da', ground: '#b39a78', skyIntensity: 0.42, shadowExtent: 50, distance: 100, mapSize: 4096, leak: '#a0602c', softness: 0.26, maxPenumbra: 1.4, ...light };
+      fillDir: [0.45, 0.5, 1.0], sky: '#fff0da', ground: '#b39a78', skyIntensity: 0.42, shadowExtent: 50, distance: 100, mapSize: 1024, leak: '#a0602c', softness: 0.26, maxPenumbra: 1.4, ...light };
     // key from the side, ~55 deg off the camera axis and ~45 deg up: faces stay lit, shadows fall sideways where the
     // camera sees them (a key from behind the camera hides every shadow)
     const lights = paperLights(scene, L);
     PAPER_LIGHT.leak.value.set(L.leak);      // the world's shadow colour (light.leak), more saturated than the ground, never grey (default: a warm ground's day amber; other light: assets/lights.json)
-    enableSoftShadows(lights.key, { softness: L.softness, maxPenumbra: L.maxPenumbra });
-    const post = new PaperPost(renderer, scene, camera, { haze: '#d8bf8e', hazeStart: 34, hazeEnd: 95, hazeAmount: 0.3, focusBand: 0.3, ramp: 0.3, maxBlur: 18,
+    const post = new PaperPost(renderer, scene, camera, { haze: '#d8bf8e', hazeStart: 34, hazeEnd: 95, hazeAmount: 0.3, focusBand: 0.32, ramp: 0.3, maxBlur: 7, taps: 8,
       tint: [1.03, 0.985, 0.98], saturation: 0.96, greenDesat: 0.3, exposure: 0.82, contrast: 1.18, vignette: 0.03, ...lens });
     // Moods, and light that changes over time. H.mixMood(a, b = a, k = 0) applies mood a blended k (0..1) of the way to
     // mood b: names in `moods`, 'day' (the light this world was built with) or mood objects { key, ki, dir, fill, fi,
@@ -796,7 +795,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       sync(); pose(dt);
       if (!moved || looking) return;                          // the authored overview until he first moves; a look() frame holds
       camFollow(dt); updateAssist(dt);
-      if (target.distanceTo(shadowAt) > 2) { shadowAt.copy(target); fitShadow(lights, shadowAt); } // keep the shadow map on the view
+      if (target.distanceTo(shadowAt) > 9) { shadowAt.copy(target); fitShadow(lights, shadowAt); } // keep the shadow map on the view
     }
     const camCtx = { camera, target, post, lights, fitShadow, view, frame, shadowAt, setFocus: (x, y, z) => post.focus.set(x, y, z) };
     function step(dt) {
@@ -864,7 +863,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       LENS = L; camera.aspect = L.aspect; camera.fov = L.fovY; camera.updateProjectionMatrix();
       [FO[0], FO[1]] = followFor(L);
       if (shape) { TARGET0.copy(aimed(L)); if (!moved && !looking) { target.copy(TARGET0); placeCamera(view.yaw, view.pitch); } }
-      post.setSize(b.w, b.h); post.bandScale = 1 / L.tall; post.magnify = L.mag;
+      post.setSize(Math.round(b.w * 0.6), Math.round(b.h * 0.6)); post.bandScale = 1 / L.tall; post.magnify = L.mag;
       Object.assign(frame, { w: b.w, h: b.h, aspect: L.aspect, fovY: L.fovY, wide: L.wide, tall: L.tall, lat: L.lat, mag: L.mag });
       drawSafe(b);
     }

@@ -427,11 +427,11 @@ const free = (x, z) => Math.abs(z - roadZ(x)) > 3.4 && !occupied.some(([ox, oz, 
 // a few shared prints per kind (print once, stamp many)
 const variants = (fn, n) => Array.from({ length: n }, () => { const [pts, paint] = fn(); return [pts, H.printed(pts, paint, { cross: fn.cross })]; });
 const VN = Object.assign(() => K.neem(between(0.8, 1.1)), { cross: true }), VP = Object.assign(() => K.palm(between(0.85, 1.1)), { cross: true });
-const V = { neem: variants(VN, 4), palm: variants(VP, 3), bush: variants(() => K.bush(between(0.8, 1.2)), 4), rock: variants(() => K.rock(between(0.7, 1.2)), 3), mari: variants(() => K.marigolds(), 3) };
-const stamp = (kind, x, z, o = {}) => { const [pts, materials] = pick(V[kind]); const h = H.popup(pts, null, { x, z, materials, ...o }); groups[stationOf(x)].push(h); return h; };
-for (let gx = -36; gx < 258; gx += 6.5) for (let gz = -42; gz < 26; gz += 6.5) {
+const V = { neem: variants(VN, 2), palm: variants(VP, 2), bush: variants(() => K.bush(between(0.8, 1.2)), 2), rock: variants(() => K.rock(between(0.7, 1.2)), 2), mari: variants(() => K.marigolds(), 2) };
+const stamp = (kind, x, z, o = {}) => { const [pts, materials] = pick(V[kind]); const h = H.popup(pts, null, { x, z, materials, effects: 0, ...o }); groups[stationOf(x)].push(h); return h; };
+for (let gx = -36; gx < 258; gx += 9.5) for (let gz = -42; gz < 26; gz += 9.5) {
   const x = gx + (rnd() - 0.5) * 4, z = gz + (rnd() - 0.5) * 4;
-  if (!free(x, z) || rnd() < 0.25) continue;
+  if (!free(x, z) || rnd() < 0.4) continue;
   const near = Math.abs(z - roadZ(x)) < 9;
   const r = rnd();
   if (r < 0.28) stamp('neem', x, z, { cross: true, sway: 0.7 });
@@ -463,6 +463,7 @@ const station = (p) => {
   const [x0, z0] = STATIONS[i], [x1, z1] = STATIONS[i + 1];
   return [x0 + (x1 - x0) * s, z0 + (z1 - z0) * s, t];
 };
+let lastShadow = null;
 H.setCameraController((time, dt, ctx) => {
   cur += (want - cur) * (1 - Math.exp(-3.2 * Math.max(0, dt)));
   for (let i = 0; i <= Math.min(STATIONS.length - 1, Math.round(cur + 0.35)); i++) rise(i);
@@ -474,7 +475,11 @@ H.setCameraController((time, dt, ctx) => {
   const pos = polarCameraPos({ target: tgt, azim, pitchDeg: pitch, dist, time, drift: 0.25 });
   ctx.target.set(...tgt); ctx.camera.position.set(...pos); ctx.camera.lookAt(ctx.target);
   ctx.setFocus(sx, 1.5, sz);
-  ctx.fitShadow(ctx.lights, ctx.target);
+  // the shadow map only needs refitting when the view has actually travelled
+  if (!lastShadow || Math.hypot(sx - lastShadow[0], sz - lastShadow[1]) > 6) {
+    lastShadow = [sx, sz];
+    ctx.fitShadow(ctx.lights, ctx.target);
+  }
 });
 
 H.start();
