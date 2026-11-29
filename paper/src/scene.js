@@ -52,6 +52,7 @@ const roadZ = (x) => {               // the road passes just in front of each st
   return z0 + (z1 - z0) * s + 6.5 + Math.sin(x * 0.19) * 1.2;
 };
 
+performance.mark('seam:import');
 const H = createHarness({
   ground: C.ground, stock: '#f6eedc', autoOpen: false, roam: true, crossTurn: 40,
   bounds: { x0: -40, x1: 262, z0: -46, z1: 30 },
@@ -64,7 +65,9 @@ let rnd = P2.rng(11);
 const between = (a, b) => a + rnd() * (b - a);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
+performance.mark('seam:harness');
 /* ───────── the printed ground ───────── */
+await new Promise((r) => setTimeout(r, 0));
 H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, band, ribbon, drifts }) => {
   washes([C.groundB, C.groundB, '#d3c39f', '#ddd0b2', '#c6b996']);
   const roadX = (z) => z; // band() takes x(z); our road runs along x, so print it as quads instead
@@ -111,6 +114,7 @@ H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, band, ribbon, drifts }) => 
   });
 });
 
+performance.mark('seam:ground');
 /* ───────── pieces: every outline + print designed for this world ───────── */
 const R = (seed) => P2.rng(seed);
 // small printed text on a card (y-up print space)
@@ -341,27 +345,43 @@ const house = (x, z, { w = 5, d = 4, wallH = 3.4, roofH = 2.4, wall, trim, roof,
 const LIFE = { chimneys: [], flowers: [] };
 
 const [S0, S1, S2, S3, S4, S5, S6, S7] = STATIONS;
+await new Promise((r) => setTimeout(r, 0));
 // 0 — hello: the maker's workshop with the vbs signpost, a rangoli, bunting, neem shade
 house(S0[0] + 3, S0[1] - 3, { w: 6, d: 4.4, wallH: 3.6, roofH: 2.4, wall: '#e9c98f', trim: C.indigo, roof: C.terra, sign: 'vbs · workshop', windows: 2, chimney: true, seed: 11 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.signpost([['projects', C.indigo, 1], ['about', C.verm, -1], ['contact', C.teal, 1]]), { x: S0[0] - 7.5, z: S0[1] + 1.5, scale: 1.1 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.bunting(), { x: S0[0] + 3, z: S0[1] + 1.2, scale: 1 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.neem(1.15), { x: S0[0] - 11, z: S0[1] - 4, cross: true, sway: 0.7 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.palm(1), { x: S0[0] + 11, z: S0[1] - 5, cross: true, sway: 0.7 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.flag(C.indigo), { x: S0[0] - 1.5, z: S0[1] - 5.6 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.person('#3e8a80', '#f0e2c4'), { x: S0[0] - 2, z: S0[1] + 3.5 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.marigolds(), { x: S0[0] + 7.5, z: S0[1] + 1.8 }); LIFE.flowers.push([S0[0] + 7.5, 0.8, S0[1] + 1.8]);
+await new Promise((r) => setTimeout(r, 0));
 put(K.bush(1), { x: S0[0] - 8, z: S0[1] - 2.4 });
 
+await new Promise((r) => setTimeout(r, 0));
 // 1 — PAM: a household street, coin stacks, a bar chart, an auto-rickshaw
 house(S1[0] - 4, S1[1] - 3, { w: 4.6, d: 3.8, wall: '#d9a07a', trim: '#2f5f64', roof: C.terra, windows: 2, chimney: true, seed: 21 });
 house(S1[0] + 3, S1[1] - 4.5, { w: 4.2, d: 3.6, wallH: 4.2, wall: '#a9c3c0', trim: C.verm, roof: '#9c4a34', windows: 2, seed: 23 });
 house(S1[0] + 9.5, S1[1] - 2.5, { w: 4.4, d: 3.6, wall: '#e6cf8c', trim: C.indigo, roof: C.terra, sign: 'PAM', windows: 1, seed: 25 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.coins(7), { x: S1[0] - 8.5, z: S1[1] + 1.2 }); put(K.coins(4), { x: S1[0] - 7.3, z: S1[1] + 1.8 }); put(K.coins(10), { x: S1[0] - 6.2, z: S1[1] + 1.0 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.chart(), { x: S1[0] + 1.5, z: S1[1] + 1.5 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.rickshaw(), { x: S1[0] + 7, z: S1[1] + 2.6 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.person('#c4452c', '#3c4f8c'), { x: S1[0] - 1.5, z: S1[1] + 2.5 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.marigolds(), { x: S1[0] - 4, z: S1[1] + 1.4 }); LIFE.flowers.push([S1[0] - 4, 0.8, S1[1] + 1.4]);
 
+await new Promise((r) => setTimeout(r, 0));
 // 2 — StudEase: a college with a clock on its ridge, a flag, students, books
 {
   const x = S2[0], z = S2[1] - 4;
@@ -371,14 +391,22 @@ put(K.marigolds(), { x: S1[0] - 4, z: S1[1] + 1.4 }); LIFE.flowers.push([S1[0] -
   H.popup(clock[0], clock[1], { x: 0, z: 0, parent: node.userData.ridge, order: 0 });
   groups[2].push(h); H.glowing(h.group);
 }
+await new Promise((r) => setTimeout(r, 0));
 put(K.flag(C.mari), { x: S2[0] - 8, z: S2[1] - 1.5 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.notebook(C.teal, 'fees'), { x: S2[0] + 7.5, z: S2[1] + 2.4 }); put(K.notebook(C.verm, '318 ✓'), { x: S2[0] + 9.2, z: S2[1] + 2.0 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.person('#3c4f8c', '#f0e2c4'), { x: S2[0] - 3, z: S2[1] + 2.6 }); put(K.person('#e1972f', '#5a6fae'), { x: S2[0] - 1.8, z: S2[1] + 3.0 }); put(K.person('#d98a8f', '#2f6d4f'), { x: S2[0] + 2.5, z: S2[1] + 2.2 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.neem(1), { x: S2[0] - 12, z: S2[1] - 3, cross: true, sway: 0.7 }); put(K.neem(0.9), { x: S2[0] + 12.5, z: S2[1] - 2, cross: true, sway: 0.7 });
 
+await new Promise((r) => setTimeout(r, 0));
 // 3 — QuantumLink: Alice's and Bob's towers, signal arcs, a lattice of crystals, a shield
+await new Promise((r) => setTimeout(r, 0));
 put(K.tower(9), { x: S3[0] - 8, z: S3[1] - 3, cross: true }); put(K.tower(8), { x: S3[0] + 8, z: S3[1] - 3.5, cross: true });
+await new Promise((r) => setTimeout(r, 0));
 put(K.arcs(), { x: S3[0] - 4.5, z: S3[1] - 2 }); put(K.arcs(), { x: S3[0] + 4.5, z: S3[1] - 2.4 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.shield(), { x: S3[0], z: S3[1] + 0.5, scale: 1.2 });
 for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {   // the lattice: hexagonal crystals on a skewed grid
   const x = S3[0] - 4 + i * 4 + j * 2, z = S3[1] + 3 + j * 1.8, hgt = 1.4 + ((i + j) % 3) * 0.6, col = [C.indigo, C.indigoL, C.teal][(i + j) % 3];
@@ -388,38 +416,60 @@ for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {   // the lattice: hexa
   groups[3].push(H.popup(null, null, { node, height: hgt + 0.9, x, z, yaw: 0.3 }));
 }
 
+await new Promise((r) => setTimeout(r, 0));
 // 4 — the tinkerer's yard: ClipBridge (PC <-> phone over a bridge), Notepad x4, MCP robots, the RL car, crops, TermADB
+await new Promise((r) => setTimeout(r, 0));
 put(K.monitor(), { x: S4[0] - 1, z: S4[1] - 6 }); put(K.bridgeArc(), { x: S4[0] + 3, z: S4[1] - 6.6 }); put(K.phone('#2f6d73', 'clip'), { x: S4[0] + 7.2, z: S4[1] - 6 });
 ['kotlin', 'flutter', 'rust', 'no_std'].forEach((l, k) => put(K.notebook([C.mari, C.teal, C.verm, C.indigoL][k], l), { x: S4[0] - 2 + k * 1.6, z: S4[1] + 1.4 + (k % 2) * 0.4 }));
+await new Promise((r) => setTimeout(r, 0));
 put(K.robot(C.teal), { x: S4[0] - 12.5, z: S4[1] - 1 }); put(K.robot(C.mari), { x: S4[0] - 10.8, z: S4[1] - 0.2 }); put(K.robot(C.indigoL), { x: S4[0] - 9.3, z: S4[1] - 1.2 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.car(), { x: S4[0] - 9, z: S4[1] - 7.2 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.phone('#23262d', '$ adb'), { x: S4[0] + 11.5, z: S4[1] + 0.5 });
 for (let k = 0; k < 7; k++) { const x = S4[0] + 5 + k * 1.3, z = S4[1] - 8.5 + (k % 3) * 2.3; put(K.marigolds(), { x, z, scale: 0.55 }); }
 
+await new Promise((r) => setTimeout(r, 0));
 // 5 — about: the eagle on a rock under a neem, a small home
+await new Promise((r) => setTimeout(r, 0));
 put(K.rock(1.6), { x: S5[0] - 2, z: S5[1] + 1 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.eagle(), { x: S5[0] - 2.1, z: S5[1] + 1.3, scale: 1.15 });
 house(S5[0] + 6, S5[1] - 3.5, { w: 5, d: 4, wall: '#cfd8c6', trim: C.terra, roof: '#9c4a34', windows: 2, chimney: true, seed: 51 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.neem(1.25), { x: S5[0] - 9, z: S5[1] - 3, cross: true, sway: 0.7 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.palm(1.1), { x: S5[0] + 12, z: S5[1] - 1.5, cross: true, sway: 0.7 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.bush(1.1), { x: S5[0] + 2, z: S5[1] + 2.4 });
 
+await new Promise((r) => setTimeout(r, 0));
 // 6 — experience: milestones along the road
 [['2017', 'diploma EEE', '#c97a1d'], ['2023', 'B.Tech AI·ML', C.teal], ['2026', 'intern', C.indigoL], ['NOW', 'engineer', C.verm]].forEach(([a, b, c], k) => {
   const x = S6[0] - 9 + k * 6; put(K.milestone(a, b, c), { x, z: roadZ(x) - 2.6, scale: 1.2 });
 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.neem(1), { x: S6[0] - 3, z: S6[1] - 7, cross: true, sway: 0.7 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.person('#3e8a80', '#f0e2c4'), { x: S6[0] + 7.5, z: roadZ(S6[0] + 7.5) - 1.8 }); put(K.marigolds(), { x: S6[0] - 6, z: S6[1] - 3.5 }); put(K.bush(1), { x: S6[0] + 3, z: S6[1] - 4.5 }); put(K.rock(1), { x: S6[0] - 10.5, z: S6[1] - 3.2 }); put(K.palm(1), { x: S6[0] + 8, z: S6[1] - 7, cross: true, sway: 0.7 });
 
+await new Promise((r) => setTimeout(r, 0));
 // 7 — contact: a red post office, a postbox, letters on the way
 house(S7[0] + 1, S7[1] - 3.5, { w: 6.4, d: 4.4, wallH: 3.8, wall: '#c9553a', trim: C.cream, roof: '#7d2f20', sign: 'POST · DAK', windows: 2, seed: 71 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.postbox(), { x: S7[0] - 5.5, z: S7[1] + 1.2, scale: 1.15 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.letter(), { x: S7[0] - 3.5, z: S7[1] + 2.4 }); put(K.letter(), { x: S7[0] - 1.6, z: S7[1] + 2.9, scale: 0.85 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.person('#e1972f', '#3c4f8c'), { x: S7[0] + 5.5, z: S7[1] + 2.2 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.palm(1), { x: S7[0] + 11, z: S7[1] - 2.5, cross: true, sway: 0.7 });
+await new Promise((r) => setTimeout(r, 0));
 put(K.bunting(), { x: S7[0] + 1, z: S7[1] + 0.8 }); put(K.marigolds(), { x: S7[0] + 7, z: S7[1] + 1.5 }); put(K.letter(), { x: S7[0] + 0.5, z: S7[1] + 3.4, scale: 0.75 }); put(K.bush(0.9), { x: S7[0] - 8.5, z: S7[1] - 2 });
 
+performance.mark('seam:stations');
 /* ───────── the fill: groups of different pieces between and behind the stations, off the road ───────── */
+await new Promise((r) => setTimeout(r, 0));
 rnd = P2.rng(907);
 const occupied = [];
 for (const [sx, sz] of STATIONS) occupied.push([sx, sz - 1, 13]);
@@ -429,7 +479,9 @@ const variants = (fn, n) => Array.from({ length: n }, () => { const [pts, paint]
 const VN = Object.assign(() => K.neem(between(0.8, 1.1)), { cross: true }), VP = Object.assign(() => K.palm(between(0.85, 1.1)), { cross: true });
 const V = { neem: variants(VN, 2), palm: variants(VP, 2), bush: variants(() => K.bush(between(0.8, 1.2)), 2), rock: variants(() => K.rock(between(0.7, 1.2)), 2), mari: variants(() => K.marigolds(), 2) };
 const stamp = (kind, x, z, o = {}) => { const [pts, materials] = pick(V[kind]); const h = H.popup(pts, null, { x, z, materials, effects: 0, ...o }); groups[stationOf(x)].push(h); return h; };
+let fillN = 0;
 for (let gx = -36; gx < 258; gx += 9.5) for (let gz = -42; gz < 26; gz += 9.5) {
+  if (++fillN % 40 === 0) await new Promise((r) => setTimeout(r, 0));
   const x = gx + (rnd() - 0.5) * 4, z = gz + (rnd() - 0.5) * 4;
   if (!free(x, z) || rnd() < 0.4) continue;
   const near = Math.abs(z - roadZ(x)) < 9;
@@ -441,7 +493,9 @@ for (let gx = -36; gx < 258; gx += 9.5) for (let gz = -42; gz < 26; gz += 9.5) {
   else stamp('rock', x, z);
 }
 
+performance.mark('seam:fill');
 /* ───────── life ───────── */
+await new Promise((r) => setTimeout(r, 0));
 const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: H.heroHeight, seed: 41, wind: [0.94, 0.34] });
 life.fallers({ count: 40, cut: 'leaf', colors: [C.leaf, '#8fae68', C.mari], size: [0.2, 0.3], land: 9 });
 life.flock({ size: 5, height: 4, colors: ['#f6f1e6', '#e9e2d4'] });
@@ -476,10 +530,13 @@ H.setCameraController((time, dt, ctx) => {
   ctx.target.set(...tgt); ctx.camera.position.set(...pos); ctx.camera.lookAt(ctx.target);
   ctx.setFocus(sx, 1.5, sz);
   // the shadow map only needs refitting when the view has actually travelled
-  if (!lastShadow || Math.hypot(sx - lastShadow[0], sz - lastShadow[1]) > 6) {
+  if (!lastShadow || Math.hypot(sx - lastShadow[0], sz - lastShadow[1]) > 14) {
     lastShadow = [sx, sz];
     ctx.fitShadow(ctx.lights, ctx.target);
   }
 });
 
 H.start();
+
+performance.mark('seam:done');
+if (typeof window !== 'undefined') { const m = (n) => performance.getEntriesByName(n)[0]?.startTime ?? 0; const t = (a, b) => Math.round(m(b) - m(a)); window.__seamPhases = { harness: t('seam:import','seam:harness'), ground: t('seam:harness','seam:ground'), stations: t('seam:ground','seam:stations'), fill: t('seam:stations','seam:fill'), life: t('seam:fill','seam:done') }; }

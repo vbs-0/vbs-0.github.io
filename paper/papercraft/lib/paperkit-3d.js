@@ -121,7 +121,7 @@ export function edgeColorFor(printColor, core = '#f4e6c8') {
 // Print resolution for every card: pxPerUnit values are tuned for a 1080 px short side at the templates' framing; the
 // 3D harness sets this from the output frame (a 4K frame prints at 2x, references/formats.md). Pixel-sized print
 // details (blurs, minimum line widths, the fibre sheet) scale with it, so a finer print reads the same, only sharper.
-let PRINT_SCALE = 0.22;
+let PRINT_SCALE = 0.18;
 export function setPrintScale(k = 1) { PRINT_SCALE = Math.max(0.25, Number(k) || 1); }
 export function printScale() { return PRINT_SCALE; }
 

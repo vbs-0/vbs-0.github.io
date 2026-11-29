@@ -30,7 +30,7 @@ a { color: inherit; }
 .nav a:hover { background: rgb(201 122 29 / .14); }
 
 .stop { min-height: 100vh; display: flex; align-items: center; padding-block: 90px 40px; }
-.shadow-wrap { width: min(470px, 100%); filter: drop-shadow(2px 3px 1.5px rgb(74 44 34 / .45)) drop-shadow(10px 14px 14px rgb(74 44 34 / .22)); }
+.shadow-wrap { width: min(470px, 100%); }
 @media (min-width: 900px) and (min-aspect-ratio: 11/10) { .stop { padding-left: max(2vw, calc((100vw - 1320px) / 2)); } }
 @media (max-width: 899px), (max-aspect-ratio: 11/10) { .stop { align-items: flex-end; padding-top: 52vh; } .shadow-wrap { margin-inline: auto; } }
 

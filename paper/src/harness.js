@@ -427,7 +427,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     // pieces the lens blurs (the far rows, the big near cards) print flat and coarse: the build is ~2x faster and nothing
     // visible changes; a roaming camera (?walk, ?roam) prints everything fully
     const sharp = effects ?? (parent || flags.TEST || sharpAt(x, z) ? 1 : 0);
-    const opts = { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: edge / scale, pxPerUnit: (sharp ? 16 : 11) * res / scale, effects: sharp, materials };
+    const opts = { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: edge / scale, pxPerUnit: (sharp ? 11 : 8) * res / scale, effects: sharp, materials };
     const kind = cross === true ? 'full' : cross || null;
     if (kind && !CROSS[kind]) throw new Error(`popup: cross must be true, 'full', 'half', 'half-front' or 'quarter' (got ${cross})`);
     if (yaw === null) yaw = node || parent ? 0 : autoYaw(x, z, kind, angle);
@@ -469,9 +469,9 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   /** printed(pts, paint, { res, cross, holes }): print once, stamp many (popup's `materials`): the print of a card cut
    *  to pts, at full quality (res as popup's). cross: true for a print that crosses will use (both faces printed). */
   const printed = (pts, paint, { res = 1, cross = false, holes = null } = {}) =>
-    makeCard(pts, { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: 0.08, pxPerUnit: 15 * res, effects: 1, back: cross ? 'mirror' : 'kraft', holes }).material;
+    makeCard(pts, { paint, paper, seed: seedN++, thickness: 0.08, edgeWidth: 0.08, pxPerUnit: 11 * res, effects: 1, back: cross ? 'mirror' : 'kraft', holes }).material;
   /** Settings for a card you make yourself (layeredCard, a construction) so it prints like popup's own (res as popup's). */
-  const cardOpts = (x, z, scale = 1, parent = null, res = 1) => { const sharp = parent || flags.TEST || flags.ROAM || sharpAt(x, z) ? 1 : 0; return { paper, thickness: 0.08, edgeWidth: 0.08 / scale, pxPerUnit: (sharp ? 16 : 11) * res / scale, effects: sharp, seed: seedN++ * 31 }; };
+  const cardOpts = (x, z, scale = 1, parent = null, res = 1) => { const sharp = parent || flags.TEST || flags.ROAM || sharpAt(x, z) ? 1 : 0; return { paper, thickness: 0.08, edgeWidth: 0.08 / scale, pxPerUnit: (sharp ? 11 : 8) * res / scale, effects: sharp, seed: seedN++ * 31 }; };
   /** A practical light (lamp, lit door, brazier): a warm pool at dusk and night, k = relative power. */
   const lamp = (x, y, z, k = 1, dist = 10) => lamps.push([x, y, z, k, dist]);
   /** A group whose printed panes glow (P.glow): dim by day, lit at dusk and night. */
@@ -492,7 +492,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   function start() {
     const hero = H.hero;   // optional: place-only dioramas, scrolling worlds & orbital films need no walking hero
     const L = { target: new THREE.Vector3(-1, 0, -12), keyDir: [-0.8, 0.95, 0.55], key: '#ffdcb2', keyIntensity: 3.0, fill: '#f2dcc2', fillIntensity: 0.8,
-      fillDir: [0.45, 0.5, 1.0], sky: '#fff0da', ground: '#b39a78', skyIntensity: 0.42, shadowExtent: 50, distance: 100, mapSize: 1024, leak: '#a0602c', softness: 0.26, maxPenumbra: 1.4, ...light };
+      fillDir: [0.45, 0.5, 1.0], sky: '#fff0da', ground: '#b39a78', skyIntensity: 0.42, shadowExtent: 30, distance: 100, mapSize: 1024, leak: '#a0602c', softness: 0.26, maxPenumbra: 1.4, ...light };
     // key from the side, ~55 deg off the camera axis and ~45 deg up: faces stay lit, shadows fall sideways where the
     // camera sees them (a key from behind the camera hides every shadow)
     const lights = paperLights(scene, L);
