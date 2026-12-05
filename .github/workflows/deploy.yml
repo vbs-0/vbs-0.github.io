@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            circuit-line/package-lock.json
       - run: npm ci
       - name: Refresh public GitHub data
         run: npm run sync:github
@@ -38,6 +41,13 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - name: Build Circuit Line
+        working-directory: circuit-line
+        run: |
+          npm ci
+          npm run build
+      - name: Set Circuit Line as the public homepage
+        run: cp -a circuit-line/dist/. dist/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

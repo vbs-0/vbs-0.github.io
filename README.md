@@ -5,7 +5,7 @@ Pick a version per application; each is a complete page at its own address.
 
 | Address | Version | What it is |
 |---|---|---|
-| `/` | the default | Whatever `defaultVariant` in `site.config.ts` names. Today: Film. |
+| `/` | The Circuit Line | An interactive 3D exhibition of the projects. |
 | `/phone/` | About phone | A custom-ROM Settings screen where the device is the person. The 3D phone mirrors the page, comes apart under Hardware, and its display shows the open app. |
 | `/manual/` | Service manual | A drawing sheet: an ink-line phone that takes itself apart as you scroll, a numbered parts list, and figure plates for the projects. |
 | `/graph/` | System map | Every layer, project and tool as a node in one 3D chart, with a command palette (⌘K) and a panel of facts. |
@@ -19,10 +19,10 @@ Live site: <https://vbs-0.github.io>.
 
 - Applying for a mobile, Android or full-stack role: `/phone/`. It shows range and playfulness.
 - Applying somewhere that values rigour, systems or hardware: `/manual/`. It shows how you think.
-- Sending a link to anyone: `/`, the Film. It is the most distinctive and the fastest to read.
+- Sending a link to anyone: `/`, The Circuit Line.
 - Applying for an AI/ML role at a company that likes the expected shape: `/classic/`, done properly.
 
-To change what `/` shows, edit `defaultVariant` in `site.config.ts` and push. The other addresses never change.
+The Astro development server uses `defaultVariant` at its root. The Pages workflow builds Circuit Line separately and publishes it at the public root.
 
 ## Run it
 
@@ -34,6 +34,8 @@ npm run dev          # http://127.0.0.1:4321
 npm run build        # static site in dist/
 npm run preview      # serve the build
 ```
+
+Run `npm ci` and `npm run dev` from `circuit-line/` to preview the public homepage locally.
 
 ## Check it
 

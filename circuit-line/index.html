@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe4">
+  <meta name="description" content="Explore Veerabhadra Swami Challagali’s engineering portfolio as a traveling 3D exhibition.">
+  <link rel="icon" href="./favicon.png">
+  <link rel="canonical" href="https://vbs-0.github.io/">
+  <title>The Circuit Line · Veerabhadra Swami Challagali</title>
+  <noscript><style>
+    body > .skip, #tour { display: none; }
+    .static-tour { width: min(70rem, 100% - 2rem); margin: 2rem auto; font: 1rem/1.55 system-ui, sans-serif; }
+    .static-tour section { padding-block: 1.5rem; border-top: 1px solid #b3a99b; }
+    .static-tour nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; }
+    .static-tour a { text-decoration: underline; text-underline-offset: .17em; }
+    .static-tour figure { margin: 1rem 0; }
+    .static-tour img { display: block; width: min(100%, 36rem); height: auto; }
+    .static-tour summary { cursor: pointer; font-weight: 700; }
+  </style></noscript>
+</head>
+<body>
+  <a class="skip" href="#station-content">Skip to station content</a>
+  <main id="tour" aria-label="The Circuit Line">
+    <div class="view">
+      <header class="mast">
+        <a class="wordmark" href="#workshop"><span class="wordmark-symbol" aria-hidden="true"><i></i><i></i><i></i></span>VBS<span>.</span></a>
+        <span class="mast-title">The Circuit Line</span>
+        <div class="mast-actions">
+          <button class="motion" type="button" id="motion" hidden><span class="motion-icon" aria-hidden="true"></span><span id="motion-text">Pause motion</span></button>
+          <a class="resume" href="./swami-resume.pdf" download="Veerabhadra-Swami-Challagali-Resume.pdf">Résumé <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="exhibition">
+        <section class="station-content" id="station-content" tabindex="-1" aria-labelledby="station-title">
+          <div class="station-sheet" id="station-sheet">
+            <p class="station-eyebrow" id="station-eyebrow">Workshop</p>
+            <h1 id="station-title">Veerabhadra<br> Swami<span class="title-point">.</span></h1>
+            <p class="station-role" id="station-role">Software engineer / AI &amp; ML</p>
+            <p class="station-text" id="station-text">I build software that handles money, data, and private messages. Take a tour of the systems behind it.</p>
+            <div id="station-extra"></div>
+            <div class="station-actions" id="station-actions"></div>
+          </div>
+          <div class="station-counter" aria-hidden="true">
+            <span id="station-counter">01 / 07</span>
+            <span>VEERABHADRA SWAMI CHALLAGALI</span>
+          </div>
+        </section>
+        <figure class="stage" aria-labelledby="figure-name">
+          <div class="stage-paper" aria-hidden="true"></div>
+          <div class="stage-view" id="stage-view"><canvas id="exhibit-canvas" aria-hidden="true"></canvas></div>
+          <img class="stage-still" id="stage-still" alt="" hidden>
+          <figcaption class="stage-caption">
+            <span class="stage-figure"><b id="figure-id">FIG. 01</b><span id="figure-name">Software workbench</span></span>
+            <span class="stage-mode" id="stage-mode">Exhibit model</span>
+          </figcaption>
+          <div class="stage-help" id="stage-help"><span aria-hidden="true">↓</span> Scroll to travel</div>
+          <div class="stage-corner tr"></div><div class="stage-corner tl"></div><div class="stage-corner br"></div><div class="stage-corner bl"></div>
+        </figure>
+      </div>
+      <div class="route-deck">
+        <nav class="route" id="route" aria-label="Exhibition stations"></nav>
+        <div class="route-steps" aria-label="Move between stations">
+          <button type="button" id="previous" aria-label="Previous station" disabled>←</button>
+          <button type="button" id="next" aria-label="Next station">→</button>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-spine" id="scroll-spine" aria-hidden="true"></div>
+  </main>
+  <dialog id="case" aria-labelledby="case-title">
+    <div class="case-inner">
+      <header class="case-bar">
+        <span class="case-name">The Circuit Line / <b id="case-stop"></b></span>
+        <div class="case-controls">
+          <button class="motion" type="button" id="case-motion"><span class="motion-icon" aria-hidden="true"></span><span id="case-motion-text">Pause motion</span></button>
+          <button type="button" id="case-close">Close <span aria-hidden="true">×</span></button>
+        </div>
+        <div class="case-progress" id="case-progress" aria-hidden="true"></div>
+      </header>
+      <div class="case-content" id="case-content"></div>
+    </div>
+  </dialog>
+  <noscript><!-- static-tour --></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
