@@ -27,8 +27,9 @@ for (const path of PAGES) {
     });
 
     test('has no detectable accessibility violations', async ({ page }) => {
-      // The canvas is hidden from assistive technology, so the scan runs on the still version: same DOM, no GPU load.
+      // Audit the still page after reveals so the scan measures the settled text colors.
       test.slow();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(`${path}?webgl=off`);
       await page.waitForFunction(() => document.documentElement.dataset.scene !== undefined);
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
